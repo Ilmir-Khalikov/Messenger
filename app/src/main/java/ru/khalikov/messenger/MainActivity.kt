@@ -19,11 +19,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val authViewModel : AuthViewModel by viewModels()
+        val authViewModel: AuthViewModel by viewModels()
+        val chatViewModel: ChatViewModel by viewModels()
         setContent {
             MessengerTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AppNavigation(modifier = Modifier.fillMaxSize().padding(innerPadding), authViewModel = authViewModel)
+                    AppNavigation(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        authViewModel = authViewModel,
+                        chatViewModel = chatViewModel
+                    )
                 }
             }
         }

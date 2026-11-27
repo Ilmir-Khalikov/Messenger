@@ -2,7 +2,12 @@ package ru.khalikov.messenger.data
 
 import android.content.ContentResolver
 import android.net.Uri
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -15,14 +20,35 @@ class UserRepository(
 
     suspend fun getProfile(uid: String): UserProfile? {
         val snapshot = users.document(uid).get().await()
-        if (!snapshot.exists()) return null
-        return UserProfile(
-            uid = uid,
-            publicId = snapshot.getString("publicId").orEmpty(),
-            nickname = snapshot.getString("nickname").orEmpty(),
-            about = snapshot.getString("about").orEmpty(),
-            photoUrl = snapshot.getString("photoUrl").orEmpty()
-        )
+        return snapshot.toProfile()
+    }
+
+    fun observeProfile(uid: String): Flow<UserProfile?> = callbackFlow {
+        val registration = users.document(uid).addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                close(error)
+                return@addSnapshotListener
+            }
+            trySend(snapshot?.toProfile())
+        }
+        awaitClose { registration.remove() }
+    }
+
+    suspend fun searchByPublicId(rawQuery: String, limit: Long = 20): List<UserProfile> {
+        val query = normalizePublicIdQuery(rawQuery)
+        if (query.isEmpty()) return emptyList()
+        val snapshot = users
+            .orderBy("publicId")
+            .startAt(query)
+            .endAt(query + "\uf8ff")
+            .limit(limit)
+            .get()
+            .await()
+        return snapshot.documents.mapNotNull { it.toProfile() }
+    }
+
+    suspend fun touchPresence(uid: String) {
+        users.document(uid).update("lastSeen", System.currentTimeMillis()).await()
     }
 
     suspend fun getOrCreateProfile(uid: String, email: String?): UserProfile {
@@ -33,7 +59,7 @@ class UserRepository(
 
         val publicId = allocatePublicId(uid, publicIdFromEmail(email))
         val profile = (existing ?: UserProfile(uid = uid)).copy(publicId = publicId)
-        users.document(uid).set(profile.toMap()).await()
+        users.document(uid).set(profile.toMap(), SetOptions.merge()).await()
         return profile
     }
 
@@ -57,7 +83,7 @@ class UserRepository(
             about = about.trim(),
             photoUrl = photoUrl
         )
-        users.document(uid).set(updated.toMap()).await()
+        users.document(uid).set(updated.toMap(), SetOptions.merge()).await()
         return updated
     }
 
@@ -68,6 +94,18 @@ class UserRepository(
         "about" to about,
         "photoUrl" to photoUrl
     )
+
+    private fun DocumentSnapshot.toProfile(): UserProfile? {
+        if (!exists()) return null
+        return UserProfile(
+            uid = getString("uid").orEmpty().ifBlank { id },
+            publicId = getString("publicId").orEmpty(),
+            nickname = getString("nickname").orEmpty(),
+            about = getString("about").orEmpty(),
+            photoUrl = getString("photoUrl").orEmpty(),
+            lastSeen = getLong("lastSeen") ?: 0L
+        )
+    }
 
     private suspend fun allocatePublicId(uid: String, preferred: String): String {
         val base = preferred.ifBlank { "id${uid.take(8).lowercase()}" }

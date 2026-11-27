@@ -9,18 +9,27 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = MessengerBlueDark,
+    onPrimary = Color(0xFF062C5A),
+    secondary = MessengerBlueDark,
+    background = Color(0xFF111318),
+    surface = Color(0xFF1B1E24),
+    surfaceVariant = Color(0xFF2A2F38),
+    onSurfaceVariant = Color(0xFFB0B6C0)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = MessengerBlue,
+    onPrimary = Color.White,
+    secondary = MessengerBlue,
+    background = Color.White,
+    surface = Color.White,
+    surfaceVariant = Color(0xFFEEF1F4),
+    onSurfaceVariant = Color(0xFF8D939C)
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -36,8 +45,7 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun MessengerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

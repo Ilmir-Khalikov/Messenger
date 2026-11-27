@@ -25,6 +25,16 @@
     <string name="settings_title">Настройки</string>
     <string name="chats_title">Чаты</string>
     <string name="contacts_title">Контакты</string>
+    <string name="search_hint">Поиск</string>
+    <string name="message_hint">Сообщение</string>
+    <string name="send">Отправить</string>
+    <string name="online">Онлайн</string>
+    <string name="no_chats">Нет чатов</string>
+    <string name="user_not_found">Пользователь не найден</string>
+    <string name="empty_chat">Напишите первое сообщение</string>
+    <string name="session_today">Сегодня, %1$s</string>
+    <string name="session_yesterday">Вчера, %1$s</string>
+    <string name="yesterday">Вчера</string>
 
     <!-- Login screen -->
     <string name="login_title">Вход</string>
